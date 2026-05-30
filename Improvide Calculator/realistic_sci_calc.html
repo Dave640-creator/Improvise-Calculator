@@ -1,0 +1,231 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+.stage{display:flex;justify-content:center;align-items:center;min-height:720px;padding:2rem 1rem;background:#0a0a0f;position:relative;overflow:hidden}
+.stage::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 30%,rgba(120,60,220,.18),transparent),radial-gradient(ellipse 40% 60% at 20% 80%,rgba(30,80,200,.12),transparent),radial-gradient(ellipse 30% 40% at 80% 20%,rgba(200,60,120,.08),transparent);pointer-events:none}
+.calc{width:360px;border-radius:28px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,rgba(30,28,48,.95),rgba(16,14,30,.98));position:relative;overflow:hidden}
+.calc::before{content:'';position:absolute;inset:0;border-radius:28px;background:linear-gradient(135deg,rgba(255,255,255,.06) 0%,transparent 50%);pointer-events:none;z-index:0}
+.inner{position:relative;z-index:1}
+.display{padding:22px 22px 18px;background:linear-gradient(180deg,rgba(8,8,16,.9),rgba(12,10,22,.8));border-bottom:1px solid rgba(255,255,255,.07);min-height:140px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+.d-hist{font-size:11px;color:rgba(180,160,255,.4);font-family:'JetBrains Mono',monospace;min-height:14px;text-align:right;letter-spacing:.04em}
+.d-expr{font-size:14px;color:rgba(180,160,255,.6);font-family:'JetBrains Mono',monospace;text-align:right;min-height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d-main{font-size:42px;font-weight:300;color:#f0ecff;text-align:right;font-family:'JetBrains Mono',monospace;letter-spacing:-1.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;text-shadow:0 0 30px rgba(160,120,255,.3)}
+.mode-row{display:flex;gap:0;background:rgba(0,0,0,.3);border-bottom:1px solid rgba(255,255,255,.06)}
+.mbtn{flex:1;padding:9px 0;font-size:10px;font-weight:500;border:none;background:transparent;color:rgba(140,120,200,.5);cursor:pointer;letter-spacing:.1em;font-family:'Inter',sans-serif;transition:all .2s}
+.mbtn.on{color:#c4b5fd;background:rgba(139,92,246,.15);border-bottom:2px solid #8b5cf6}
+.mbtn:hover:not(.on){color:rgba(180,160,255,.7);background:rgba(255,255,255,.04)}
+.pad{padding:14px 14px 20px;display:flex;flex-direction:column;gap:9px}
+.row{display:grid;gap:9px}
+.r5{grid-template-columns:repeat(5,1fr)}
+.r4{grid-template-columns:repeat(4,1fr)}
+.b{height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.06);font-size:13px;font-weight:400;cursor:pointer;transition:transform .1s,box-shadow .15s,background .15s;font-family:'JetBrains Mono',monospace;letter-spacing:.02em;position:relative;overflow:hidden}
+.b::after{content:'';position:absolute;inset:0;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.08) 0%,transparent 60%);pointer-events:none}
+.b:active{transform:scale(0.91) translateY(2px);box-shadow:0 1px 4px rgba(0,0,0,.5) !important}
+.b.num{background:linear-gradient(155deg,rgba(50,46,80,.9),rgba(34,30,60,.95));color:#ddd8ff;border-color:rgba(255,255,255,.08);box-shadow:0 4px 12px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07)}
+.b.num:hover{background:linear-gradient(155deg,rgba(65,60,100,.9),rgba(50,44,80,.95));box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
+.b.fn{background:linear-gradient(155deg,rgba(30,28,52,.9),rgba(22,20,40,.95));color:rgba(180,160,255,.8);font-size:12px;border-color:rgba(180,140,255,.1);box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.b.fn:hover{color:#c4b5fd;background:linear-gradient(155deg,rgba(40,36,68,.9),rgba(30,26,54,.95));box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.b.op{background:linear-gradient(155deg,rgba(80,40,140,.85),rgba(60,28,110,.9));color:#c4b5fd;border-color:rgba(139,92,246,.25);box-shadow:0 4px 14px rgba(80,40,180,.25),inset 0 1px 0 rgba(255,255,255,.1)}
+.b.op:hover{background:linear-gradient(155deg,rgba(100,55,170,.85),rgba(80,40,140,.9));box-shadow:0 6px 20px rgba(100,50,220,.35)}
+.b.clr{background:linear-gradient(155deg,rgba(100,28,40,.85),rgba(70,18,28,.9));color:#fca5a5;border-color:rgba(248,113,113,.2);box-shadow:0 4px 14px rgba(180,40,60,.2),inset 0 1px 0 rgba(255,255,255,.08)}
+.b.clr:hover{background:linear-gradient(155deg,rgba(130,35,50,.85),rgba(100,25,38,.9));box-shadow:0 6px 20px rgba(220,50,80,.3)}
+.b.eq{background:linear-gradient(155deg,rgba(120,60,255,.9),rgba(90,30,200,.95));color:#fff;border-color:rgba(160,100,255,.4);font-size:22px;font-weight:300;box-shadow:0 4px 20px rgba(120,60,255,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+.b.eq:hover{background:linear-gradient(155deg,rgba(140,80,255,.9),rgba(110,50,220,.95));box-shadow:0 8px 28px rgba(140,80,255,.55)}
+.b.mem{font-size:11px;color:#6ee7b7;background:linear-gradient(155deg,rgba(16,50,40,.85),rgba(10,36,28,.9));border-color:rgba(52,211,153,.15);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.b.mem:hover{color:#a7f3d0;background:linear-gradient(155deg,rgba(22,65,52,.85),rgba(14,48,36,.9))}
+.b.accent{font-size:12px;color:#93c5fd;background:linear-gradient(155deg,rgba(20,40,80,.85),rgba(14,28,60,.9));border-color:rgba(96,165,250,.15);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.b.accent:hover{color:#bfdbfe;background:linear-gradient(155deg,rgba(28,52,100,.85),rgba(20,38,78,.9))}
+.b.zero{grid-column:span 2;text-align:left;padding-left:20px}
+.sep{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);margin:2px 0}
+.membar{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:7px 14px 0;font-size:10px;color:rgba(100,200,160,.4);font-family:'JetBrains Mono',monospace;letter-spacing:.06em}
+.memval{color:rgba(110,220,170,.6)}
+</style>
+
+<h2 class="sr-only">Realistic scientific calculator</h2>
+<div class="stage">
+<div class="calc">
+<div class="inner">
+  <div class="display">
+    <div class="d-hist" id="dh"></div>
+    <div class="d-expr" id="de"></div>
+    <div class="d-main" id="dm">0</div>
+  </div>
+  <div class="mode-row">
+    <button class="mbtn on" id="mDeg" onclick="setMode('deg')">DEG</button>
+    <button class="mbtn" id="mRad" onclick="setMode('rad')">RAD</button>
+    <button class="mbtn" id="mInv" onclick="toggleInv()">INV</button>
+    <button class="mbtn" id="mHyp" onclick="toggleHyp()">HYP</button>
+  </div>
+  <div class="membar">M: <span class="memval" id="memv">0</span></div>
+  <div class="pad">
+    <div class="row r5">
+      <button class="b fn" id="bsin" onclick="applyFn('sin')">sin</button>
+      <button class="b fn" id="bcos" onclick="applyFn('cos')">cos</button>
+      <button class="b fn" id="btan" onclick="applyFn('tan')">tan</button>
+      <button class="b accent" onclick="applyFn('log')">log</button>
+      <button class="b accent" onclick="applyFn('ln')">ln</button>
+    </div>
+    <div class="row r5">
+      <button class="b fn" onclick="applyFn('sqrt')">√x</button>
+      <button class="b fn" onclick="applyFn('cbrt')">∛x</button>
+      <button class="b fn" onclick="applyFn('sq')">x²</button>
+      <button class="b fn" onclick="applyFn('cube')">x³</button>
+      <button class="b fn" onclick="push('^')">xʸ</button>
+    </div>
+    <div class="row r5">
+      <button class="b accent" onclick="pushConst('π','Math.PI')">π</button>
+      <button class="b accent" onclick="pushConst('e','Math.E')">e</button>
+      <button class="b fn" onclick="applyFn('fact')">n!</button>
+      <button class="b fn" onclick="applyFn('abs')">|x|</button>
+      <button class="b fn" onclick="applyFn('recip')">1/x</button>
+    </div>
+    <div class="sep"></div>
+    <div class="row r5">
+      <button class="b mem" onclick="mStore()">MS</button>
+      <button class="b mem" onclick="mRecall()">MR</button>
+      <button class="b mem" onclick="mAdd()">M+</button>
+      <button class="b fn" onclick="push('(')">(</button>
+      <button class="b fn" onclick="push(')')">)</button>
+    </div>
+    <div class="sep"></div>
+    <div class="row r4">
+      <button class="b clr" onclick="ac()">AC</button>
+      <button class="b clr" onclick="del()">⌫</button>
+      <button class="b fn" onclick="push('%')">%</button>
+      <button class="b op" onclick="push('/')">÷</button>
+    </div>
+    <div class="row r4">
+      <button class="b num" onclick="push('7')">7</button>
+      <button class="b num" onclick="push('8')">8</button>
+      <button class="b num" onclick="push('9')">9</button>
+      <button class="b op" onclick="push('*')">×</button>
+    </div>
+    <div class="row r4">
+      <button class="b num" onclick="push('4')">4</button>
+      <button class="b num" onclick="push('5')">5</button>
+      <button class="b num" onclick="push('6')">6</button>
+      <button class="b op" onclick="push('-')">−</button>
+    </div>
+    <div class="row r4">
+      <button class="b num" onclick="push('1')">1</button>
+      <button class="b num" onclick="push('2')">2</button>
+      <button class="b num" onclick="push('3')">3</button>
+      <button class="b op" onclick="push('+')">+</button>
+    </div>
+    <div class="row" style="grid-template-columns:2fr 1fr 1fr;gap:9px">
+      <button class="b num zero" onclick="push('0')">0</button>
+      <button class="b num" onclick="push('.')">.</button>
+      <button class="b eq" onclick="calc()">=</button>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+let expr='',disp='',mode='deg',inv=false,hyp=false,mem=0;
+function toRad(x){return mode==='deg'?x*Math.PI/180:x}
+function fromRad(x){return mode==='deg'?x*180/Math.PI:x}
+function fact(n){n=Math.round(n);if(n<0||n>170)return NaN;let r=1;for(let i=2;i<=n;i++)r*=i;return r}
+function fmtN(n){
+  if(!isFinite(n))return'Error';
+  if(Number.isInteger(n)&&Math.abs(n)<1e15)return n.toLocaleString();
+  let s=parseFloat(n.toPrecision(12));
+  return String(s);
+}
+function setMode(m){mode=m;document.getElementById('mDeg').classList.toggle('on',m==='deg');document.getElementById('mRad').classList.toggle('on',m==='rad')}
+function toggleInv(){inv=!inv;document.getElementById('mInv').classList.toggle('on',inv);updateTrigLabels()}
+function toggleHyp(){hyp=!hyp;document.getElementById('mHyp').classList.toggle('on',hyp);updateTrigLabels()}
+function updateTrigLabels(){
+  const s=hyp?(inv?'sinh⁻¹':'sinh'):(inv?'sin⁻¹':'sin');
+  const c=hyp?(inv?'cosh⁻¹':'cosh'):(inv?'cos⁻¹':'cos');
+  const t=hyp?(inv?'tanh⁻¹':'tanh'):(inv?'tan⁻¹':'tan');
+  document.getElementById('bsin').textContent=s;
+  document.getElementById('bcos').textContent=c;
+  document.getElementById('btan').textContent=t;
+}
+function push(c){const dm={'+':'+','-':'−','*':'×','/':'÷','^':'^'};expr+=c;disp+=(dm[c]||c);upd()}
+function pushConst(label,code){expr+=code;disp+=label;upd()}
+function lastNum(){let m=expr.match(/([-]?\d*\.?\d+)$/);return m?m[1]:null}
+function applyFn(fn){
+  let cur=lastNum();
+  if(cur===null){
+    const lm={sin:'sin(',cos:'cos(',tan:'tan(',log:'log(',ln:'ln(',sqrt:'√(',cbrt:'∛(',fact:'(',abs:'|(',recip:'1/('};
+    expr+=fn+'(';disp+=(lm[fn]||fn+'(');upd();return;
+  }
+  let v=parseFloat(cur),r;
+  if(isNaN(v))return;
+  if(fn==='sin'){if(hyp)r=inv?Math.asinh(v):Math.sinh(v);else r=inv?fromRad(Math.asin(v)):Math.sin(toRad(v));}
+  else if(fn==='cos'){if(hyp)r=inv?Math.acosh(v):Math.cosh(v);else r=inv?fromRad(Math.acos(v)):Math.cos(toRad(v));}
+  else if(fn==='tan'){if(hyp)r=inv?Math.atanh(v):Math.tanh(v);else r=inv?fromRad(Math.atan(v)):Math.tan(toRad(v));}
+  else if(fn==='log')r=inv?Math.pow(10,v):Math.log10(v);
+  else if(fn==='ln')r=inv?Math.exp(v):Math.log(v);
+  else if(fn==='sqrt')r=Math.sqrt(v);
+  else if(fn==='cbrt')r=Math.cbrt(v);
+  else if(fn==='sq')r=v*v;
+  else if(fn==='cube')r=v*v*v;
+  else if(fn==='recip')r=1/v;
+  else if(fn==='fact')r=fact(v);
+  else if(fn==='abs')r=Math.abs(v);
+  if(r===undefined)return;
+  let fr=fmtN(r);
+  expr=expr.slice(0,expr.length-cur.length)+fr.replace(/,/g,'');
+  disp=disp.slice(0,disp.length-cur.length)+fr;
+  upd(fr);
+}
+function ac(){expr='';disp='';document.getElementById('dh').textContent='';document.getElementById('dm').textContent='0';document.getElementById('de').textContent='';ripple(document.querySelector('.b.clr'),'rgba(255,100,100,.35)')}
+function del(){if(!expr)return;expr=expr.slice(0,-1);disp=disp.slice(0,-1);upd()}
+function mStore(){let v=parseFloat(document.getElementById('dm').textContent.replace(/,/g,''));if(!isNaN(v)){mem=v;document.getElementById('memv').textContent=fmtN(mem);document.getElementById('dh').textContent='stored to M'}}
+function mRecall(){if(mem===0)return;push(String(mem))}
+function mAdd(){let v=parseFloat(document.getElementById('dm').textContent.replace(/,/g,''));if(!isNaN(v)){mem+=v;document.getElementById('memv').textContent=fmtN(mem);document.getElementById('dh').textContent='M + '+fmtN(v)}}
+function upd(res){document.getElementById('de').textContent=disp;if(res!==undefined)document.getElementById('dm').textContent=res}
+function ripple(btn,color){
+  let r=document.createElement('span');
+  r.style.cssText='position:absolute;border-radius:50%;background:'+color+';width:80px;height:80px;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);animation:rip .4s ease-out forwards;pointer-events:none';
+  btn.appendChild(r);setTimeout(()=>r.remove(),400);
+}
+const ripCSS=document.createElement('style');
+ripCSS.textContent='@keyframes rip{to{transform:translate(-50%,-50%) scale(2.5);opacity:0}}';
+document.head.appendChild(ripCSS);
+document.querySelectorAll('.b').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    let c='rgba(255,255,255,.15)';
+    if(this.classList.contains('op'))c='rgba(180,120,255,.4)';
+    if(this.classList.contains('eq'))c='rgba(200,160,255,.5)';
+    if(this.classList.contains('clr'))c='rgba(255,120,120,.4)';
+    ripple(this,c);
+  });
+});
+function calc(){
+  if(!expr)return;
+  let raw=expr.replace(/\^/g,'**');
+  try{
+    let r=Function('"use strict";return('+raw+')')();
+    if(typeof r!=='number'||!isFinite(r))throw 0;
+    let fr=fmtN(r);
+    document.getElementById('dh').textContent=disp+' =';
+    document.getElementById('dm').textContent=fr;
+    document.getElementById('de').textContent='';
+    expr=fr.replace(/,/g,'');disp=fr;
+  }catch{
+    document.getElementById('dm').textContent='Error';
+    document.getElementById('dm').style.color='#fca5a5';
+    setTimeout(()=>document.getElementById('dm').style.color='',800);
+    expr='';disp='';
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key>='0'&&e.key<='9')push(e.key);
+  else if(e.key==='.')push('.');
+  else if(e.key==='+')push('+');
+  else if(e.key==='-')push('-');
+  else if(e.key==='*')push('*');
+  else if(e.key==='/'){{e.preventDefault();push('/')}}
+  else if(e.key==='Enter'||e.key==='=')calc();
+  else if(e.key==='Backspace')del();
+  else if(e.key==='Escape')ac();
+  else if(e.key==='(')push('(');
+  else if(e.key===')')push(')');
+});
+</script>
